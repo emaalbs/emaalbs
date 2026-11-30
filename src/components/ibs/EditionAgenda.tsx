@@ -9,6 +9,15 @@ import { ibsOverview } from "@/data/ibs";
 import type { IbsEdition } from "@/data/ibs/types";
 import { IbsSectionHeading } from "./IbsSectionHeading";
 
+function agendaTime(value: string, locale: string) {
+	const time = value.trim();
+	if (!time || time === "—") return locale === "ar" ? "يُحدَّد لاحقًا" : "To be confirmed";
+	if (locale !== "ar") return time;
+	if (/^all day$/i.test(time)) return "طوال اليوم";
+	if (/^by special invitation only$/i.test(time)) return "بدعوات خاصة فقط";
+	return time.replace(/\bAM\b/gi, "صباحًا").replace(/\bPM\b/gi, "مساءً");
+}
+
 export function EditionAgenda({ edition }: { edition: IbsEdition }) {
 	const { locale } = useI18n();
 	const labels = ibsOverview.editionLabels;
@@ -17,6 +26,7 @@ export function EditionAgenda({ edition }: { edition: IbsEdition }) {
 	if (!agenda || agenda.length === 0) return null;
 	const currentDay = agenda[activeDay] ?? agenda[0];
 	const isRtl = locale === "ar";
+	const dayDetails = currentDay.dateLabel[locale].split(/\r?\n/).slice(1).filter(Boolean);
 
 	return (
 		<section className="bg-white py-20 lg:py-28">
@@ -45,7 +55,7 @@ export function EditionAgenda({ edition }: { edition: IbsEdition }) {
 										: "bg-[var(--color-warm)] text-[var(--color-slate)] hover:bg-[var(--color-gold-tint)] hover:text-[var(--color-navy)]"
 								}`}
 							>
-								{day.dateLabel[locale]}
+								{day.dateLabel[locale].split(/\r?\n/)[0]}
 							</button>
 						))}
 					</div>
@@ -55,7 +65,13 @@ export function EditionAgenda({ edition }: { edition: IbsEdition }) {
 				{agenda.length === 1 && (
 					<div className="mt-10 inline-flex items-center gap-2 rounded-full bg-[var(--color-warm)] px-5 py-2 text-base font-bold text-[var(--color-navy)]">
 						<MapPin className="h-4 w-4 text-[var(--color-teal)]" />
-						{currentDay.dateLabel[locale]}
+						{currentDay.dateLabel[locale].split(/\r?\n/)[0]}
+					</div>
+				)}
+
+				{dayDetails.length > 0 && (
+					<div className="mt-6 rounded-2xl border border-[var(--color-line)] bg-[var(--color-warm)] px-6 py-5 text-lg leading-relaxed text-[var(--color-navy)]">
+						{dayDetails.map((line, idx) => <p key={idx} className={idx === 0 ? "font-bold" : "mt-1 text-[var(--color-slate)]"}>{line}</p>)}
 					</div>
 				)}
 
@@ -85,11 +101,11 @@ export function EditionAgenda({ edition }: { edition: IbsEdition }) {
 											className={`absolute top-4 hidden h-3 w-3 sm:block rounded-full border-2 border-white bg-[var(--color-gold)] shadow-[0_0_12px_rgba(238,193,59,0.5)] ${isRtl ? "right-[22px]" : "left-[22px]"}`}
 										/>
 										<div
-											dir="ltr"
+											dir={isRtl ? "rtl" : "ltr"}
 											className={`inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--color-navy)] px-4 py-2.5 text-lg font-bold text-white shadow-lg ${isRtl ? "sm:mr-10" : "sm:ml-10"}`}
 										>
 											<Clock className="h-4 w-4 text-[var(--color-gold)]" />
-											{item.time.trim() && item.time !== "—" ? item.time : (locale === "ar" ? "يُحدَّد لاحقًا" : "To be confirmed")}
+											{agendaTime(item.time, locale)}
 										</div>
 									</div>
 

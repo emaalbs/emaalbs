@@ -250,15 +250,15 @@ export function AgendaSection({
 							</span>
 							<div className="flex-1 space-y-1.5">
 							<div className="grid gap-1 md:grid-cols-2">
-								<input
-									type="text"
+								<textarea
+									rows={3}
 									value={day.dateLabel.en}
 									onChange={(e) => onUpdateDay(di, { ...day, dateLabel: { ...day.dateLabel, en: e.target.value } })}
 									placeholder="Date label EN"
 									className="w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs outline-none focus:border-[var(--color-teal)]"
 								/>
-								<input
-									type="text"
+								<textarea
+									rows={3}
 									value={day.dateLabel.ar}
 									onChange={(e) => onUpdateDay(di, { ...day, dateLabel: { ...day.dateLabel, ar: e.target.value } })}
 									placeholder="Date label AR"
@@ -266,6 +266,7 @@ export function AgendaSection({
 									className="w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs outline-none focus:border-[var(--color-teal)]"
 								/>
 							</div>
+							<p className="text-xs text-gray-500">First line: day title. Next lines: date and venue. / السطر الأول: عنوان اليوم. الأسطر التالية: التاريخ والمكان.</p>
 							<AutoTranslateSync
 								enValue={day.dateLabel.en}
 								arValue={day.dateLabel.ar}
