@@ -2,17 +2,19 @@ import { getEnv } from "@/lib/cloudflare";
 import { isContactEmail } from "@/lib/contact-email-config";
 import type { Contact } from "@/lib/db/contacts";
 
-export const CONTACT_AUTO_REPLY_TEXT = "Thank you for reaching out to EMAAL Group!\n\nWe appreciate your interest. Please let us know how we can assist you, or feel free to call us directly for further inquiries.\n\nOur team will get back to you as soon as possible.";
+export const CONTACT_AUTO_REPLY_AR = "شكرًا لاهتمامكم بقمة الأعمال العراقية\n\nإذا لم تكونوا قد سجّلتم بعد، يُرجى العلم بأن التسجيل في قمة الأعمال العراقية الثالثة، التي ستُقام في بغداد يومي 5–6 كانون الأول 2026، قد أُغلق رسميًا. فقد اكتمل العدد، ولم تعد هناك مقاعد إضافية متاحة للرعاية أو الحضور.\n\nنقدّر تفهّمكم، ونتطلّع إلى الترحيب بكم في فعالياتنا القادمة.";
+export const CONTACT_AUTO_REPLY_EN = "Thank you for your interest in the Iraq Business Summit.\n\nIf you have not yet registered, please note that registration for IBS III, taking place in Baghdad on 5–6 December 2026, is now officially closed. We have reached full capacity, and no further seats are available for sponsorship or attendance.\n\nWe appreciate your understanding and look forward to welcoming you at our future events.";
+export const CONTACT_AUTO_REPLY_TEXT = CONTACT_AUTO_REPLY_AR + "\n\n---\n\n" + CONTACT_AUTO_REPLY_EN;
 
 export function buildContactAutoReply(recipient: string, sender: string, replyTo?: string) {
  if (!isContactEmail(recipient) || !isContactEmail(sender) || (replyTo && !isContactEmail(replyTo))) throw new Error("Invalid email address");
  return {
   from: `EMAAL Group <${sender}>`, to: [recipient],
   ...(replyTo ? { reply_to: replyTo } : {}),
-  subject: "Thank you for reaching out to EMAAL Group!",
+  subject: "IBS III — إغلاق التسجيل | Registration Closed",
   text: CONTACT_AUTO_REPLY_TEXT,
   // Fixed content only: never echo visitor-supplied links or HTML to another inbox.
-  html: `<div lang="en" dir="ltr" style="background:#f4f6f7;padding:24px;font-family:Arial,sans-serif;color:#00384b"><div style="max-width:600px;margin:auto;background:#fff;border-radius:16px;overflow:hidden"><div style="background:#00384b;padding:24px;color:#eec13b;font-size:24px;font-weight:bold">EMAAL Group</div><div style="padding:28px;font-size:16px;line-height:1.8">${CONTACT_AUTO_REPLY_TEXT.split("\n\n").map(p=>`<p style="margin:0 0 20px">${p}</p>`).join("")}</div></div></div>`,
+  html: `<div style="background:#f4f6f7;padding:24px;font-family:Arial,sans-serif;color:#00384b"><div style="max-width:600px;margin:auto;background:#fff;border-radius:16px;overflow:hidden"><div lang="en" dir="ltr" style="background:#00384b;padding:24px;color:#eec13b;font-size:24px;font-weight:bold">EMAAL Group</div><div style="padding:28px;font-size:16px;line-height:1.8"><div lang="ar" dir="rtl" style="text-align:right">${CONTACT_AUTO_REPLY_AR.split("\n\n").map(p=>`<p style="margin:0 0 20px">${p}</p>`).join("")}</div><hr style="border:0;border-top:1px solid #dbe3e6;margin:28px 0"><div lang="en" dir="ltr" style="text-align:left">${CONTACT_AUTO_REPLY_EN.split("\n\n").map(p=>`<p style="margin:0 0 20px">${p}</p>`).join("")}</div></div></div></div>`,
   headers: { "Auto-Submitted": "auto-replied", "X-Auto-Response-Suppress": "All" },
  };
 }
