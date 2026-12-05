@@ -26,5 +26,6 @@ export type HeroSlide = {
 export type HeroSlideInput = Omit<HeroSlide, "id">;
 
 export type HeroCarouselSettings = {
+	autoplayEnabled: boolean;
 	autoplayDelayMs: number;
 };

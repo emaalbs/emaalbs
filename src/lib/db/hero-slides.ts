@@ -171,21 +171,21 @@ export async function deleteHeroSlide(id: number): Promise<void> {
 export async function getHeroCarouselSettings(): Promise<HeroCarouselSettings> {
 	try {
 		const db = await getDB();
-		const row = await db.prepare("SELECT autoplay_delay_ms FROM hero_carousel_settings WHERE id = 1").first();
-		return { autoplayDelayMs: Number(row?.autoplay_delay_ms) || 6500 };
+		const row = await db.prepare("SELECT * FROM hero_carousel_settings WHERE id = 1").first();
+		return { autoplayEnabled: row?.autoplay_enabled !== 0, autoplayDelayMs: Number(row?.autoplay_delay_ms) || 6500 };
 	} catch {
-		return { autoplayDelayMs: 6500 };
+		return { autoplayEnabled: true, autoplayDelayMs: 6500 };
 	}
 }
 
-export async function updateHeroCarouselSettings(autoplayDelayMs: number): Promise<void> {
+export async function updateHeroCarouselSettings(autoplayDelayMs: number, autoplayEnabled: boolean): Promise<void> {
 	const db = await getDB();
 	await db
 		.prepare(
-			`INSERT INTO hero_carousel_settings (id, autoplay_delay_ms, updated_at)
-			 VALUES (1, ?, ?)
-			 ON CONFLICT(id) DO UPDATE SET autoplay_delay_ms = excluded.autoplay_delay_ms, updated_at = excluded.updated_at`
+			`INSERT INTO hero_carousel_settings (id, autoplay_delay_ms, autoplay_enabled, updated_at)
+			 VALUES (1, ?, ?, ?)
+			 ON CONFLICT(id) DO UPDATE SET autoplay_delay_ms = excluded.autoplay_delay_ms, autoplay_enabled = excluded.autoplay_enabled, updated_at = excluded.updated_at`
 		)
-		.bind(autoplayDelayMs, Date.now())
+		.bind(autoplayDelayMs, autoplayEnabled ? 1 : 0, Date.now())
 		.run();
 }

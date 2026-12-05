@@ -9,12 +9,14 @@ export default function AdminHeroSlidesPage() {
 	const [slides, setSlides] = useState<HeroSlide[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState("");
-	const [settings, setSettings] = useState<HeroCarouselSettings>({ autoplayDelayMs: 6500 });
+	const [settings, setSettings] = useState<HeroCarouselSettings>({ autoplayDelayMs: 6500, autoplayEnabled: true });
 	const [savingSettings, setSavingSettings] = useState(false);
+	const [settingsLoaded, setSettingsLoaded] = useState(false);
 	const [settingsSaved, setSettingsSaved] = useState(false);
 
 	const loadSlides = useCallback(async () => {
 		setLoading(true);
+		setSettingsLoaded(false);
 		setError("");
 		try {
 			const [slidesResponse, settingsResponse] = await Promise.all([
@@ -26,9 +28,10 @@ export default function AdminHeroSlidesPage() {
 				throw new Error(!Array.isArray(data) && data.error ? data.error : "Unable to load homepage banners");
 			}
 			setSlides(data);
-			if (settingsResponse.ok) {
-				setSettings((await settingsResponse.json()) as HeroCarouselSettings);
-			}
+			if (!settingsResponse.ok) throw new Error("Unable to load banner settings. Please reload before saving.");
+			const savedSettings = (await settingsResponse.json()) as HeroCarouselSettings;
+			setSettings({ ...savedSettings, autoplayEnabled: savedSettings.autoplayEnabled ?? true });
+			setSettingsLoaded(true);
 		} catch (err) {
 			setError(err instanceof Error ? err.message : "Unable to load homepage banners");
 		} finally {
@@ -52,6 +55,7 @@ export default function AdminHeroSlidesPage() {
 	}
 
 	async function saveSettings() {
+		if (!settingsLoaded || savingSettings) return;
 		setSavingSettings(true);
 		setSettingsSaved(false);
 		setError("");
@@ -94,15 +98,25 @@ export default function AdminHeroSlidesPage() {
 				</Link>
 			</div>
 
-			<section className="mb-6 flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:flex-row sm:items-end sm:justify-between">
+			<section className="mb-6 flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm lg:flex-row lg:items-end lg:justify-between">
 				<div className="flex gap-3">
 					<div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#007F84]/10 text-[#007F84]">
 						<Settings2 className="h-5 w-5" />
 					</div>
 					<div>
-						<h2 className="text-sm font-semibold text-gray-900">Automatic slide timing</h2>
+						<h2 className="text-sm font-semibold text-gray-900">Banner playback / حركة البنرات</h2>
 						<p className="mt-1 max-w-xl text-xs leading-5 text-gray-500">
-							Choose how long each banner stays visible before the carousel advances. Visitors can still use the arrows and dots.
+							Turn automatic rotation on or off. Arrows and dots remain available in both modes.
+						</p>
+						<label className="mt-3 flex cursor-pointer items-center gap-3 text-sm font-semibold text-gray-900">
+							<input id="autoplay-enabled" type="checkbox" role="switch" checked={settings.autoplayEnabled}
+								disabled={!settingsLoaded || savingSettings}
+								onChange={(event) => { setSettings({ ...settings, autoplayEnabled: event.target.checked }); setSettingsSaved(false); }}
+								className="h-5 w-5 shrink-0 accent-[#007F84] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007F84] disabled:opacity-50" />
+							<span>Automatic rotation / التقليب التلقائي</span>
+						</label>
+						<p className="mt-2 max-w-xl text-xs leading-6 text-gray-500" dir="rtl">
+							{settings.autoplayEnabled ? "مفعّل: تتبدّل البنرات تلقائيًا حسب المدة المحددة." : "متوقف: يبقى البنر ثابتًا حتى يغيّره الزائر بالأسهم أو النقاط."}
 						</p>
 					</div>
 				</div>
@@ -111,6 +125,7 @@ export default function AdminHeroSlidesPage() {
 						<label htmlFor="autoplay-seconds" className="mb-1 block text-xs font-semibold text-gray-600">Seconds</label>
 						<input
 							id="autoplay-seconds"
+							disabled={!settingsLoaded || savingSettings || !settings.autoplayEnabled}
 							type="number"
 							min={2}
 							max={60}
@@ -118,7 +133,7 @@ export default function AdminHeroSlidesPage() {
 							value={settings.autoplayDelayMs / 1000}
 							onChange={(event) => {
 								const seconds = Math.min(60, Math.max(2, Number(event.target.value) || 2));
-								setSettings({ autoplayDelayMs: Math.round(seconds * 1000) });
+								setSettings({ ...settings, autoplayDelayMs: Math.round(seconds * 1000) });
 								setSettingsSaved(false);
 							}}
 							className="h-11 w-24 rounded-lg border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-900 outline-none transition focus:border-[#007F84] focus:ring-1 focus:ring-[#007F84]/20"
@@ -127,11 +142,11 @@ export default function AdminHeroSlidesPage() {
 					<button
 						type="button"
 						onClick={saveSettings}
-						disabled={savingSettings}
+						disabled={!settingsLoaded || savingSettings}
 						className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#01334D] px-4 text-sm font-semibold text-white transition hover:bg-[#011E2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007F84] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
 					>
 						{settingsSaved ? <Check className="h-4 w-4" /> : <Save className="h-4 w-4" />}
-						{savingSettings ? "Saving..." : settingsSaved ? "Saved" : "Save timing"}
+						{savingSettings ? "Saving..." : settingsSaved ? "Saved" : "Save settings / حفظ"}
 					</button>
 				</div>
 			</section>

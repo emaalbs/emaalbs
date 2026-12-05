@@ -27,6 +27,7 @@ type HomePayload = {
 	blogs: HomeBlogSummary[];
 	heroSlides: HeroSlide[];
 	autoplayDelayMs: number;
+	autoplayEnabled: boolean;
 	socialPosts: SocialPost[];
 	galleryAlbums: GalleryAlbum[];
 	feature: HomeFeature;
@@ -36,6 +37,7 @@ const EMPTY_HOME: HomePayload = {
 	blogs: [],
 	heroSlides: [],
 	autoplayDelayMs: 6500,
+	autoplayEnabled: false,
 	socialPosts: [],
 	galleryAlbums: [],
 	feature: EMPTY_HOME_FEATURE,
@@ -57,7 +59,7 @@ export function HomeClientContent({ locale }: { locale: GalleryLocale }) {
 
 	return (
 		<main>
-			<HomeHero slides={data.heroSlides} autoplayDelayMs={data.autoplayDelayMs} />
+			<HomeHero slides={data.heroSlides} autoplayDelayMs={data.autoplayDelayMs} autoplayEnabled={data.autoplayEnabled} />
 			<HomeTrustStrip />
 			<HomeIbsBand />
 			<HomeFeatureSection feature={data.feature} locale={locale} />

@@ -20,9 +20,11 @@ const HERO_IMAGES = [
 export function HomeHero({
 	slides: databaseSlides = [],
 	autoplayDelayMs = DEFAULT_AUTOPLAY_DELAY,
+	autoplayEnabled = true,
 }: {
 	slides?: HeroSlide[];
 	autoplayDelayMs?: number;
+	autoplayEnabled?: boolean;
 }) {
 	const { t, locale } = useI18n();
 	const isAr = locale === "ar";
@@ -55,7 +57,7 @@ export function HomeHero({
 	const [isPaused, setIsPaused] = useState(false);
 
 	useEffect(() => {
-		if (isPaused || slides.length < 2) return;
+		if (!autoplayEnabled || isPaused || slides.length < 2) return;
 		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
 		const timer = window.setTimeout(() => {
@@ -63,7 +65,7 @@ export function HomeHero({
 		}, Math.min(60000, Math.max(2000, autoplayDelayMs)));
 
 		return () => window.clearTimeout(timer);
-	}, [activeSlide, autoplayDelayMs, isPaused, slides.length]);
+	}, [activeSlide, autoplayDelayMs, autoplayEnabled, isPaused, slides.length]);
 
 	const goToSlide = (index: number) => {
 		setActiveSlide((index + slides.length) % slides.length);

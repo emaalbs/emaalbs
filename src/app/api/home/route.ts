@@ -22,6 +22,7 @@ export async function GET() {
 		blogs: blogs.slice(0, 3).map(({ id, slug, title, image, date }) => ({ id, slug, title, image, date })),
 		heroSlides,
 		autoplayDelayMs: heroSettings.autoplayDelayMs,
+		autoplayEnabled: heroSettings.autoplayEnabled,
 		socialPosts: latestSocialPostsByPlatform(socialPosts),
 		galleryAlbums: galleryAlbums.slice(0, 3),
 		feature,
