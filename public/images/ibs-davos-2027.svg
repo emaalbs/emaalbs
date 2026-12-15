@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" role="img" aria-label="IBS Davos 2027">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#00263e"/><stop offset="0.62" stop-color="#12627b"/><stop offset="1" stop-color="#8ec5cc"/></linearGradient>
+  <linearGradient id="snow" x2=".18" y2="1"><stop stop-color="#fff9df"/><stop offset="1" stop-color="#80c8da"/></linearGradient>
+  <linearGradient id="shade" x2=".35" y2="1"><stop stop-color="#246384"/><stop offset="1" stop-color="#062b48"/></linearGradient>
+  <pattern id="dots" width="31" height="31" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.5" fill="#d7fcff" opacity=".19"/></pattern>
+ </defs>
+ <path fill="url(#sky)" d="M0 0H1600V1000H0Z"/>
+ <path d="M0 0H1600V1000H0Z" fill="url(#dots)"/>
+ <g text-anchor="middle" fill="#f8c548" font-family="Arial,sans-serif" font-weight="700">
+  <path d="M590 154h79m262 0h79" stroke="#efc444" stroke-width="3"/>
+  <text x="808" y="175" font-size="67" letter-spacing="15">IBS</text>
+  <text x="806" y="339" font-size="170" fill="#fff" letter-spacing="10">DAVOS</text>
+  <text x="810" y="431" font-size="68" letter-spacing="22">2027</text>
+ </g>
+ <circle cx="1030" cy="694" r="166" fill="#f6c755"/>
+ <g fill="none" stroke="#ffde8e" opacity=".43" stroke-width="2"><circle cx="1030" cy="694" r="190"/><circle cx="1030" cy="694" r="216"/></g>
+ <path fill="#5c9eb6" d="M0 481L137 622L250 576L498 765L651 679L772 732L972 656L1059 689L1241 547L1345 622L1475 505L1600 460V1000H0Z"/>
+ <path fill="url(#snow)" d="M0 535L184 682L335 574L472 667L640 520L735 619L779 597L868 710L1054 785L1270 622L1324 661L1506 489L1600 585V1000H0Z"/>
+ <path fill="url(#shade)" d="M0 535L197 727L335 574L278 695L353 656L306 754L472 667L640 520L512 730L590 692L534 810L687 637L668 741L779 597L759 702L832 741L864 781L1054 785L1270 622L1220 733L1324 661L1506 489L1434 655L1562 595L1600 585V1000H0Z"/>
+ <path fill="#d1eaf0" d="M640 520L740 626L778 597L857 714L776 654L778 692L728 652L702 665L670 581L620 648Z"/>
+ <path fill="#0b465e" d="M0 700L202 794L346 738L476 813L680 761L821 838L1015 753L1086 786L1208 691L1334 752L1506 613L1600 686V1000H0Z"/>
+ <path fill="#062d43" d="M0 765L315 833L418 808L744 914L955 854L1008 877L1279 777L1354 796L1600 682V1000H0Z"/>
+ <path fill="#011f33" d="M0 821L286 867L520 906L817 956L1112 898L1324 853L1600 800V1000H0Z"/>
+ <path d="M-20 872Q345 930 726 850T1131 782Q1293 749 1620 774" fill="none" stroke="#eec13b" stroke-width="3" stroke-dasharray="6 12"/>
+ <path fill="#f9ca54" d="M886 763l10 26 28 2-22 17 7 27-23-15-24 15 8-27-22-17 28-2z"/>
+</svg>

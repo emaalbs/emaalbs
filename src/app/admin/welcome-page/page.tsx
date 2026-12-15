@@ -4,13 +4,20 @@ import { ArrowDown, ArrowUp, Check, ExternalLink, Plus, Save, Trash2 } from "luc
 import { BilingualField } from "@/components/admin/BilingualField";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import { PdfUpload } from "@/components/admin/PdfUpload";
-import { DEFAULT_WELCOME_PAGE, MAX_WELCOME_DOWNLOADS, parseWelcomePage, type WelcomeDownload, type WelcomePageSettings, type WelcomeText } from "@/data/welcome-page";
+import { venueFields, type VenueGuide, DEFAULT_WELCOME_PAGE, MAX_WELCOME_DOWNLOADS, parseWelcomePage, type WelcomeDownload, type WelcomePageSettings, type WelcomeText } from "@/data/welcome-page";
+const guideLabels = {
+ schedule:"Daily schedule and time zone / التوقيت اليومي والمنطقة الزمنية",
+ address:"Street address / عنوان المكان", attendance:"Seat enquiry instructions / طريقة الاستفسار عن مقعد",
+ walk:"Walking times / الوصول سيرًا", rail:"Train connections / رحلات القطارات",
+ localTransit:"Local transport and travel tips / التنقل والنصائح",
+ mapNote:"Venue map key / مفتاح خريطة المكان", railNote:"Rail map key / توضيح خريطة القطارات"
+};
 const texts = [
  ["kicker", "Small heading / العنوان التعريفي", false],
  ["title", "Main title / العنوان الرئيسي", true],
  ["description", "Description / الوصف", true],
  ["dateLine", "Dates / المواعيد", true],
- ["locationLine", "Image caption / النص على الصورة", true],
+ ["locationLine", "Venue or image caption / القاعة والفندق أو وصف الصورة", true],
  ["registrationLabel", "Registration button / زر التسجيل", false],
  ["enterLabel", "Enter website button / زر الدخول للموقع", false],
 ] as const;
@@ -20,7 +27,11 @@ export default function WelcomePageAdmin() {
  const [uploading,setUploading]=useState<Record<string,boolean>>({});
  useEffect(()=>{fetch("/api/welcome-page",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("Unable to load settings / تعذر تحميل الإعدادات");setData(parseWelcomePage(await r.json()));}).catch(e=>{setError(e.message);setLoadFailed(true);}).finally(()=>setLoading(false));},[]);
  function change<K extends keyof WelcomePageSettings>(key:K,value:WelcomePageSettings[K]){setData(d=>({...d,[key]:value}));setSaved(false);}
- function localized(key:Exclude<keyof WelcomePageSettings,"enabled"|"imageUrl"|"downloads">,locale:"en"|"ar",value:string){setData(d=>({...d,[key]:{...d[key],[locale]:value}}));setSaved(false);}
+ function localized(key:Exclude<keyof WelcomePageSettings,"enabled"|"imageUrl"|"downloads"|"venue">,locale:"en"|"ar",value:string){setData(d=>({...d,[key]:{...d[key],[locale]:value}}));setSaved(false);}
+ function guide(patch: Partial<VenueGuide>){setData(d=>({...d,venue:{...d.venue,...patch}}));setSaved(false);}
+ function guideText(key:typeof venueFields[number],locale:"ar"|"en",value:string){
+  setData(d=>({...d,venue:{...d.venue,[key]:{...d.venue[key],[locale]:value}}}));setSaved(false);
+ }
  function updateFile(id:string,patch:Partial<WelcomeDownload>){setData(d=>({...d,downloads:d.downloads.map(file=>file.id===id?{...file,...patch}:file)}));setSaved(false);}
  function fileText(id:string,key:"title"|"description"|"url",locale:"en"|"ar",value:string){setData(d=>({...d,downloads:d.downloads.map(file=>file.id===id?{...file,[key]:{...file[key],[locale]:value}}:file)}));setSaved(false);}
  function addFile(){setData(d=>d.downloads.length>=MAX_WELCOME_DOWNLOADS?d:{...d,downloads:[...d.downloads,{id:crypto.randomUUID(),visible:false,title:{en:"",ar:""},description:{en:"",ar:""},url:{en:"",ar:""}}]});setSaved(false);}
@@ -43,7 +54,19 @@ export default function WelcomePageAdmin() {
    <p className="text-xs leading-6 text-gray-500">Preview shows saved content even when the welcome page is disabled. Regular homepage visitors see it only when enabled. / المعاينة تعرض المحتوى المحفوظ حتى عند الإخفاء، أما زوار الرئيسية فيشاهدونه عند التفعيل فقط.</p>
   </section>
   <section className={box}><h2 className="text-lg font-bold">Content / المحتوى</h2>{texts.map(([key,label,multiline])=><BilingualField key={key} label={label} multiline={multiline} rows={key==="description"?4:2} required={["title","enterLabel","agendaLabel","registrationLabel"].includes(key)} enValue={data[key].en} arValue={data[key].ar} onEnChange={v=>localized(key,"en",v)} onArChange={v=>localized(key,"ar",v)}/>)}</section>
-  <section className={box}><h2 className="text-lg font-bold">Summit image / صورة القمة</h2><ImageUpload value={data.imageUrl} onChange={url=>change("imageUrl",url)} prefix="welcome/" label="Welcome image / صورة الصفحة الترحيبية" preset="blog-cover" recommendedSize="1200 × 1500 px" hint="Keep the focal point in the center for mobile cropping. / ضع العنصر الرئيسي وسط الصورة ليظهر على الهاتف."/><p className="text-xs text-gray-500">The EMAAL logo is included automatically. / شعار أعمال يظهر تلقائيًا.</p></section>
+  <section className={box} id="venue-guide">
+   <label className="flex items-center justify-between gap-4 font-bold text-lg">Venue & access guide / دليل المكان والوصول
+    <input type="checkbox" className="h-6 w-6 accent-[#006666]" checked={data.venue.enabled} onChange={e=>guide({enabled:e.target.checked})}/>
+   </label>
+   <p className="text-sm leading-6 text-gray-600">This layout uses the venue map instead of the summit photo. The first visible PDF is the main download. Turn it off to restore the photo layout.<br/>يستبدل هذا العرض صورة القمة بالخريطة ويبرز أول ملف ظاهر للتحميل. أطفئ الخيار للعودة إلى عرض الصورة.</p>
+   {data.venue.enabled&&<>
+    <div className="grid gap-5 md:grid-cols-2">{(["mapUrl","railMapUrl"] as const).map(key=><ImageUpload key={key} value={data.venue[key]} fit="contain" preset="ibs-hero" prefix="welcome/maps/" label={key==="mapUrl"?"Venue map / خريطة الموقع":"Rail map (optional) / شبكة القطارات (اختياري)"} recommendedSize={key==="mapUrl"?"1500 × 1518 px":"1500 × 857 px"} onChange={url=>guide({[key]:url})}/>)}</div>
+    {venueFields.map(key=><BilingualField key={key} label={guideLabels[key]} multiline rows={key==="rail"?4:2} enValue={data.venue[key].en} arValue={data.venue[key].ar} onEnChange={v=>guideText(key,"en",v)} onArChange={v=>guideText(key,"ar",v)}/>)}
+    {(["directionsUrl","timetableUrl"] as const).map(key=><label key={key} className="block text-sm font-semibold">{key==="directionsUrl"?"Directions link / رابط الاتجاهات":"Train timetable / رابط مواعيد القطارات"}<input type="text" dir="ltr" value={data.venue[key]} onChange={e=>guide({[key]:e.target.value})} className="mt-2 block min-h-11 w-full rounded-lg border border-gray-200 px-3 font-normal"/></label>)}
+    <button type="button" className={control} disabled={busy} onClick={save}><Save size={16}/>Save guide / حفظ الدليل</button>
+   </>}
+  </section>
+  <section hidden={data.venue.enabled} className={box}><h2 className="text-lg font-bold">Summit image / صورة القمة</h2><ImageUpload value={data.imageUrl} onChange={url=>change("imageUrl",url)} prefix="welcome/" label="Welcome image / صورة الصفحة الترحيبية" preset="blog-cover" recommendedSize="1200 × 1500 px" hint="Keep the focal point in the center for mobile cropping. / ضع العنصر الرئيسي وسط الصورة ليظهر على الهاتف."/><p className="text-xs text-gray-500">The EMAAL logo is included automatically. / شعار أعمال يظهر تلقائيًا.</p></section>
   <div id="download-files" className="space-y-2">
    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold text-gray-900">Download files / ملفات التحميل ({data.downloads.length})</h2><button type="button" data-add-file onClick={addFile} disabled={busy||data.downloads.length>=MAX_WELCOME_DOWNLOADS} className={control}><Plus size={18}/>Add file / إضافة ملف</button></div>
    <p className="text-sm leading-6 text-gray-500">Add a title, optional description and PDF for each file. Use the arrows to reorder, or hide a file without deleting it. Save to apply.<br/>أضف عنوانًا ووصفًا اختياريًا وملف PDF لكل عنصر. استخدم الأسهم للترتيب أو أخفِ الملف دون حذفه، ثم احفظ التعديلات. الملفات الجديدة مخفية حتى تُفعّل إظهارها.</p>

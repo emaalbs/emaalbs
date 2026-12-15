@@ -7,7 +7,27 @@ export type WelcomeDownload = {
  url: WelcomeText;
 };
 export const MAX_WELCOME_DOWNLOADS = 100;
+export const venueFields = ["schedule", "address", "attendance", "walk", "rail", "localTransit", "mapNote", "railNote"] as const;
+export type VenueGuide = Record<typeof venueFields[number], WelcomeText> & {
+ enabled: boolean;
+ mapUrl: string;
+ railMapUrl: string;
+ directionsUrl: string;
+ timetableUrl: string;
+};
+export const emptyVenueGuide: VenueGuide = {
+ enabled:false, mapUrl:"", railMapUrl:"", directionsUrl:"", timetableUrl:"",
+ schedule: {en:"",ar:""},
+ address: {en:"",ar:""},
+ attendance: {en:"",ar:""},
+ walk: {en:"",ar:""},
+ rail: {en:"",ar:""},
+ localTransit: {en:"",ar:""},
+ mapNote: {en:"",ar:""},
+ railNote: {en:"",ar:""}
+};
 export type WelcomePageSettings = {
+ venue: VenueGuide;
  downloads: WelcomeDownload[];
  enabled: boolean;
  kicker: WelcomeText;
@@ -29,6 +49,7 @@ export type WelcomePageSettings = {
 };
 const summit = "/ibs/iraq-business-summit-iii-ibs-iii-2026-the-exceptional-edition-baghdad-davos";
 export const DEFAULT_WELCOME_PAGE: WelcomePageSettings = {
+ venue: emptyVenueGuide,
  downloads: [],
  enabled: false,
  kicker: { en: "IRAQ BUSINESS SUMMIT III · THE EXCEPTIONAL EDITION", ar: "قمة الأعمال العراقية الثالثة · النسخة الاستثنائية" },
@@ -61,6 +82,22 @@ export function parseWelcomePage(value: unknown): WelcomePageSettings {
  const input = value as Record<string, unknown>;
  if (typeof input.enabled !== "boolean") throw new Error("Invalid visibility setting");
  const result = { enabled: input.enabled } as WelcomePageSettings;
+ const guide = (input.venue === undefined ? emptyVenueGuide : input.venue) as VenueGuide;
+ if (!guide || typeof guide.enabled !== "boolean") throw new Error("Invalid venue guide");
+ result.venue = {...emptyVenueGuide, enabled: guide.enabled};
+ for (const field of venueFields) {
+  const pair = guide[field];
+  if (!pair || typeof pair.en !== "string" || typeof pair.ar !== "string" || pair.en.length > 2000 || pair.ar.length > 2000)
+   throw new Error("Invalid venue text / تحقق من نص دليل الوصول " + field);
+  result.venue[field] = {en:pair.en.trim(), ar:pair.ar.trim()};
+ }
+ for (const field of ["mapUrl","railMapUrl","directionsUrl","timetableUrl"] as const) {
+  const url = guide[field];
+  if (typeof url !== "string" || url.length > 2000 || !safeWelcomeUrl(url.trim())) throw new Error("Invalid link / رابط غير صالح " + field);
+  result.venue[field] = url.trim();
+ }
+ if (guide.enabled && !result.venue.mapUrl) throw new Error("Add a venue map / أضف خريطة الموقع");
+
  for (const field of [...welcomeTextFields, ...welcomeUrlFields]) {
   // Older saved configurations have only one agenda; read them without a migration.
   const optional = ["agendaDescription", "agenda2Url", "agenda2Label", "agenda2Description"].includes(field);

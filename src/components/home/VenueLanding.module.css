@@ -1,0 +1,82 @@
+.page {
+ --ink:var(--color-navy-dark);--gold:var(--color-gold);--muted:#c0d4de;--line:#ffffff30;--ease:cubic-bezier(.22,1,.36,1);
+ background:radial-gradient(ellipse at 75% 28%,#075061 0%,transparent 53%),linear-gradient(150deg,#01283e,var(--ink) 76%);
+ color:white;min-height:100svh;overflow-wrap:anywhere;
+}
+.page[dir=rtl]{font-family:var(--font-arabic),Tahoma,sans-serif}
+.shell{max-width:1320px;margin:auto;padding-inline:clamp(22px,5vw,70px)}
+.page :is(a,button,summary){cursor:pointer;display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:650;text-decoration:none}
+.page :is(a,button,summary):focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.page svg{flex-shrink:0}
+.header,.header nav,.actions,.tabs,.caption,.dialog>div{display:flex;align-items:center;gap:16px}
+.header{justify-content:space-between;min-height:90px;border-bottom:1px solid var(--line);font-size:14px}
+.header nav{gap:24px}
+.enter{border:1px solid var(--line);border-radius:40px;padding:8px 18px}
+.page[dir=rtl] .enter svg{transform:scaleX(-1)}
+.hero,.lower{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(36px,6vw,96px)}
+.hero{align-items:center;padding-block:clamp(40px,5vw,76px)}
+.kicker{color:var(--gold);font-size:12px;font-weight:750;letter-spacing:.15em;display:flex;align-items:center;gap:14px}
+.kicker:before{content:"";width:34px;height:2px;background:currentColor}
+.info h1{font-size:clamp(52px,5.45vw,80px);letter-spacing:-.055em;line-height:1.02;font-weight:800;margin-block:20px 22px}
+.info h1 span{display:block;white-space:pre-line;color:var(--gold)}
+.page[dir=rtl] .info h1{letter-spacing:0;line-height:1.22;margin-block:12px 16px}
+.page[dir=rtl] .kicker{letter-spacing:0;font-size:15px}
+.description,.lower details p{font-size:16px;line-height:1.75;color:var(--muted);white-space:pre-line}
+.page[dir=rtl] .description{font-size:18px;line-height:1.9}
+.facts{border-block:1px solid var(--line);padding-block:22px;display:grid;gap:13px;margin-block:24px}
+.facts>*,.file,.lower summary{display:flex;align-items:flex-start;gap:14px;line-height:1.65;white-space:pre-line;font-size:15px;font-weight:600}
+.facts svg,.lower svg{color:var(--gold)}
+.facts svg{width:19px;height:19px;margin-top:3px}
+.facts small,.file small{display:block;color:var(--muted);font-weight:450;font-size:14px;text-align:start;margin-top:3px}
+.page[dir=rtl] .facts small{text-align:right}
+.actions{flex-wrap:wrap;gap:12px}
+.actions a{padding:14px 20px;border:1px solid var(--line);font-size:14px;border-radius:12px;min-height:52px;justify-content:center}
+.actions .cta{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.hint,.caption p,.dialog p{margin-top:14px;color:var(--muted);font-size:13px;line-height:1.75;white-space:pre-line}
+.card{padding:12px;background:#022435e6;border:1px solid var(--line);border-radius:24px;box-shadow:0 26px 72px #00132055;min-width:0}
+.tabs{gap:8px;padding-bottom:12px}
+.tabs button{justify-content:center;flex:1;font-size:14px;line-height:1.4;color:var(--muted);border-radius:13px}
+.tabs [aria-pressed=true]{color:white;background:#105265}
+.tabs [aria-pressed=true] svg{color:var(--gold)}
+.card .map{display:flex;position:relative;width:100%;aspect-ratio:1.12;background:#f1f2ef;overflow:hidden;border-radius:14px}
+.map img{object-fit:contain;width:100%;height:100%}
+.map span{position:absolute;inset-inline-end:12px;top:12px;background:var(--ink);border-radius:50%;display:grid;place-items:center;width:42px;height:42px}
+.caption{align-items:flex-start;flex-direction:column;gap:4px;padding:14px 10px 0}
+.caption p{margin:0}.caption a,.more,.lower details a{color:var(--gold);font-size:14px}
+.lower{padding:44px 0 72px;border-top:1px solid var(--line)}
+.lower h2{font-size:clamp(24px,2vw,32px);font-weight:750;margin-bottom:20px}
+.lower summary,.lower .file{display:flex;width:100%;align-items:center;min-height:62px;padding-block:12px}
+.lower summary::-webkit-details-marker{display:none}
+.lower details,.file{border-bottom:1px solid var(--line)}
+.lower details p{font-size:15px;padding-bottom:16px}
+.lower summary svg:last-child,.file svg:last-child{margin-inline-start:auto}
+.lower details[open] summary svg:last-child{transform:rotate(45deg)}
+.more{margin-top:12px}
+.dialog{margin:auto;width:min(94vw,1100px);max-height:95dvh;background:var(--ink);color:white;border-radius:18px;padding:12px 18px}
+.dialog::backdrop{background:#001321dc}
+.dialog>div{justify-content:space-between;padding-bottom:6px}
+.dialog button{width:44px;justify-content:center}
+.dialog section{overflow:auto;max-height:68dvh;direction:ltr;border-radius:10px}
+.dialog img{width:100%;min-width:780px;max-width:none}
+.page :is(button,a,summary):hover{color:var(--gold)}
+.page .cta:hover{color:var(--ink);background:#ffdc6d}
+@media(prefers-reduced-motion:no-preference){
+ .page :is(button,a,summary){transition:transform .22s var(--ease),color .22s var(--ease)}
+ .page :is(button,a):hover{transform:translateY(-2px)}
+ .page :is(button,a):active{transform:translateY(0)}
+ .info>*,.card{animation:appear .65s var(--ease) both}
+ .info h1{animation-delay:.08s}.description,.card{animation-delay:.16s}.facts{animation-delay:.24s}.actions,.hint{animation-delay:.32s}
+ @keyframes appear{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+}
+@media(max-width:920px){
+ .hero,.lower{grid-template-columns:minmax(0,1fr);gap:32px}.shell{max-width:740px}
+ .hero{padding-block:36px}.card .map{aspect-ratio:1}.info h1{font-size:clamp(42px,10vw,64px)}
+}
+@media(max-width:560px){
+ .header{font-size:12px;min-height:78px;gap:8px}.header nav{gap:12px}.header>button>div{width:82px!important;height:30px!important}
+ .header :is(button,a){gap:6px}.header .enter{padding:6px 10px}.header nav a svg{display:none}
+ .actions a{flex:1 1 auto;padding-inline:12px}.facts{margin-block:20px}.tabs button{font-size:13px;gap:6px}
+ .page[dir=rtl] .kicker{font-size:13px}.kicker{font-size:11px}.card{padding:9px}
+ .page[dir=rtl] .description{font-size:17px}.hint,.caption p{font-size:14px}
+ .lower{padding-block:32px 48px}
+}

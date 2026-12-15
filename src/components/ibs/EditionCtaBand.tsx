@@ -12,7 +12,23 @@ export function EditionCtaBand({ edition, allEditions }: { edition: IbsEdition; 
 	const { locale, dir } = useI18n();
 	const labels = ibsOverview.editionLabels;
 	const isAr = dir === "rtl";
-	const next = edition.nextEditionSlug
+	if (edition.slug === "ibs-davos-2027") {
+  const url = edition.registrationUrl || "/contact?subject=ibs-davos-2027#contact-form";
+  return <section className="bg-navy-dark py-20 text-white">
+   <Container>
+    <div className="flex flex-wrap items-center justify-between gap-8 pb-8">
+     <div className="max-w-2xl">
+      <h2 className="text-3xl font-bold">{isAr?"المشاركة في دافوس":"Attending the Iraqi House"}</h2>
+      <p className="mt-4 leading-8 text-silver">{isAr
+       ?"يقترح البرنامج مشاركة ممثلين اثنين إلى أربعة عن كل شركة، ويُفضّل التمثيل على المستوى التنفيذي. اذكروا اسم الشركة وعدد الحضور في نموذج التواصل للاستفسار عن توفر المقاعد. إرسال الاستفسار لا يؤكّد الحجز."
+       :"The programme recommends two to four representatives per company, preferably at executive level. Include your company and party size in the contact form to check availability. An enquiry does not reserve a seat."}</p>
+     </div>
+     <Button href={url.startsWith("/contact?")?"/"+locale+url:url} variant="gold" size="lg" withArrow>{isAr?"استفسر عن مقعد":"Enquire about a seat"}</Button>
+    </div>
+   </Container>
+  </section>;
+ }
+ const next = edition.nextEditionSlug
 		? allEditions.find((e) => e.slug === edition.nextEditionSlug)
 		: undefined;
 

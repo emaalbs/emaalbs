@@ -15,6 +15,9 @@ export function EditionHero({ edition }: { edition: IbsEdition }) {
 	const labels = ibsOverview.editions;
 	const editionLabels = ibsOverview.editionLabels;
 	const isAr = dir === "rtl";
+ const davos = edition.slug === "ibs-davos-2027";
+ const registration = edition.registrationUrl || "/contact?subject=interest";
+ const href = registration.startsWith("/contact?") ? "/" + locale + registration : registration;
 
 	const statusLabel =
 		edition.status === "upcoming"
@@ -32,14 +35,14 @@ export function EditionHero({ edition }: { edition: IbsEdition }) {
 	return (
 		<section className="relative isolate overflow-hidden bg-[var(--color-navy-dark)] pt-32 pb-20 lg:pt-40 lg:pb-28 text-white">
 			<div className="absolute inset-0 -z-10">
-				<Image
+				{!davos && <Image
 					src={edition.heroImage}
 					alt=""
 					fill
 					priority
 					sizes="100vw"
 					className="object-cover opacity-30"
-				/>
+				/>}
 				<div className="absolute inset-0 bg-gradient-to-b from-[rgba(1,30,47,0.7)] via-[rgba(1,30,47,0.85)] to-[var(--color-navy-dark)]" />
 				<div className="absolute -right-40 top-20 h-[600px] w-[600px] rounded-full bg-[var(--color-teal)]/25 blur-3xl" />
 				<div className="absolute -left-40 bottom-0 h-[500px] w-[500px] rounded-full bg-[var(--color-gold)]/15 blur-3xl" />
@@ -52,7 +55,7 @@ export function EditionHero({ edition }: { edition: IbsEdition }) {
 					<ArrowLeft className={`h-4 w-4 ${isAr ? "rotate-180" : ""}`} />
 					{locale === "ar" ? "كل النسخ" : "All editions"}
 				</Link>
-				<div className="mt-6 grid grid-cols-1 items-end gap-10 lg:grid-cols-12">
+				<div className={`mt-6 grid grid-cols-1 gap-10 lg:grid-cols-12 ${davos ? "items-center" : "items-end"}`}>
 					<div className="lg:col-span-8">
 						<div className="flex flex-wrap items-center gap-3">
 							<span
@@ -87,14 +90,15 @@ export function EditionHero({ edition }: { edition: IbsEdition }) {
 							<div className="mt-8 flex flex-col gap-3 sm:flex-row">
 								{edition.status === "upcoming" ? (
 									<Button
-										href={edition.registrationUrl ?? `/${locale}/contact?subject=interest`}
+										href={href}
 										variant="gold"
 										size="lg"
 										withArrow
 									>
-										{editionLabels.register[locale]}
+										{davos ? (isAr ? "استفسر عن مقعد" : "Enquire about a seat") : editionLabels.register[locale]}
 									</Button>
 								) : null}
+								{davos && <Button href="#agenda" variant="outline-white" size="lg">{isAr ? "برنامج اليومين" : "View programme"}</Button>}
 								{edition.recapVideo ? (
 									<Button
 										href={edition.recapVideo}
@@ -113,6 +117,7 @@ export function EditionHero({ edition }: { edition: IbsEdition }) {
 							<Image
 								src={edition.heroImage}
 								alt={edition.title[locale]}
+								loading={davos ? "eager" : undefined}
 								fill
 								sizes="(min-width: 1024px) 33vw, 100vw"
 								className="object-cover"

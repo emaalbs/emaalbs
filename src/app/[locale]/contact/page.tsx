@@ -18,6 +18,10 @@ const fadeUp = {
 };
 
 const prefilledMessages: Record<string, Record<string, string>> = {
+  "ibs-davos-2027": {
+    en: "I would like to enquire about seat availability at the Iraqi House in Davos on 19–20 January 2027. Please let me know how to attend and what information you need from me.",
+    ar: "أود الاستفسار عن توفر مقاعد في البيت العراقي في دافوس يومي 19 و20 كانون الثاني 2027. يرجى تزويدي بخطوات المشاركة والمعلومات المطلوبة.",
+  },
   partner: {
     en: "I am interested in becoming a partner for the Iraq Business Summit (IBS). Please provide more information about partnership opportunities and packages available.",
     ar: "أرغب في أن أصبح شريكاً لقمة العراق للأعمال (IBS). يرجى تزويدي بمزيد من المعلومات حول فرص الشراكة والباقات المتاحة.",

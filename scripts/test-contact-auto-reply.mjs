@@ -39,6 +39,11 @@ const status=id=>sql.prepare('SELECT * FROM contact_auto_replies WHERE contact_i
 await submit();assert.equal(replyCalls.length,0,'Disabled by default');
 env.CONTACT_AUTO_REPLY_ENABLED='true';await submit();assert.equal(replyCalls.length,0,'Missing config does not fail saving contact');
 env.RESEND_API_KEY='fake-key';env.CONTACT_AUTO_REPLY_FROM='hello@notify.example.com';env.CONTACT_AUTO_REPLY_REPLY_TO='team@example.com';
+const davos=reply.buildContactAutoReply('visitor@example.org','test@example.org',undefined,'ibs-davos-2027');
+assert.match(davos.subject,/Enquiry received/);
+assert.match(davos.text,/does not confirm a seat/);
+assert.match(davos.html,/لا تعني حجز مقعد/);
+assert.doesNotMatch(davos.html,/Registration Closed|Baghdad|بغداد/);
 const first=await submit('Visitor@example.com');assert.equal(status(first.id).status,'accepted');assert.equal(replyCalls.length,1);
 const body=replyCalls[0].body;assert.deepEqual(body.to,['visitor@example.com']);assert.equal(body.reply_to,'team@example.com');assert.equal(body.text,reply.CONTACT_AUTO_REPLY_TEXT);assert.ok(!body.html.includes('example.invalid'));assert.equal(body.headers['Auto-Submitted'],'auto-replied');assert.equal(replyCalls[0].headers['Idempotency-Key'],'emaal-contact-reply-v1/'+first.id);
 await Promise.all([reply.sendContactAutoReply(first),reply.sendContactAutoReply(first)]);assert.equal(replyCalls.length,1,'Same contact cannot resend');

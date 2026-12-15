@@ -2,8 +2,10 @@
 import { ArrowUpRight, ArrowRight, CalendarDays, Download, Globe2 } from "lucide-react";
 import { Logo } from "@/components/site/Logo";
 import { welcomeUrl, type WelcomePageSettings } from "@/data/welcome-page";
+import { VenueLanding } from "./VenueLanding";
 import styles from "./WelcomeLanding.module.css";
 export function WelcomeLanding({settings:s, locale, onEnter, preview=false}: {settings:WelcomePageSettings; locale:"en"|"ar"; onEnter:()=>void; preview?:boolean}) {
+ if (s.venue.enabled) return <VenueLanding settings={s} locale={locale} onEnter={onEnter} preview={preview}/>;
  const ar = locale === "ar", other = ar ? "en" : "ar";
  const registration = welcomeUrl(s.registrationUrl,locale), details = welcomeUrl(s.detailsUrl,locale);
  const downloads = s.downloads.filter(file=>file.visible && welcomeUrl(file.url,locale));

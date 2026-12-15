@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { DavosVisit } from "@/components/ibs/DavosVisit";
 import { EditionHero } from "@/components/ibs/EditionHero";
 import { EditionStats } from "@/components/ibs/EditionStats";
 import { EditionThemes } from "@/components/ibs/EditionThemes";
@@ -105,6 +106,7 @@ export default async function IbsEditionPage({
 				<section id="gallery">
 					<EditionGallery edition={edition} />
 				</section>
+				{slug === "ibs-davos-2027" && <DavosVisit locale={currentLocale} />}
 				<EditionCtaBand edition={edition} allEditions={allEditions} />
 			</main>
 			<EditionQuickNav locale={currentLocale} />

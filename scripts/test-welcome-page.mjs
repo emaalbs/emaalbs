@@ -76,5 +76,13 @@ assert.equal((await route.PUT(request({...many,downloads:[]}))).status,200);
 assert.deepEqual((await(await route.GET()).json()).downloads,[],'Deleting all files must not resurrect old agenda URLs');
 assert.equal((await route.PUT(request({...saved,enabled:false}))).status,200);
 assert.deepEqual(await(await route.GET()).json(),{...saved,enabled:false},'Disabling keeps content');
+const guide = {...saved,venue:{...saved.venue,enabled:true,mapUrl:'/api/media/map.jpg',railMapUrl:'/api/media/rail.jpg',walk:{en:'8 min',ar:'8 دقائق'}}};
+assert.equal((await route.PUT(request(guide))).status,200);
+const oldEditor={...guide};delete oldEditor.venue;
+assert.equal((await route.PUT(request(oldEditor))).status,409);
+for(const value of [{mapUrl:''},{railMapUrl:'javascript:alert(1)'},{directionsUrl:'//example.org'},{rail:{ar:null,en:'Rail'}}]){
+ assert.equal((await route.PUT(request({...guide,venue:{...guide.venue,...value}}))).status,400);
+}
+assert.deepEqual(await(await route.GET()).json(),guide,'Guide remains intact after invalid edits');
 console.log('PASS: default-off installation, authorized persistence, permission/origin guards, URL validation, bilingual fallback and hide/show without content loss.');
 sql.close();

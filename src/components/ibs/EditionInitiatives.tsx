@@ -17,7 +17,7 @@ export function EditionInitiatives({ edition }: { edition: IbsEdition }) {
 					tone="dark"
 					overline={labels.initiatives[locale]}
 					title={
-						locale === "ar"
+						edition.status === "upcoming" ? (locale === "ar" ? "مبادرات القمة" : "Summit initiatives") : locale === "ar"
 							? "نتائج تتجاوز الكلمات"
 							: "Outcomes that move beyond the stage."
 					}
@@ -28,7 +28,7 @@ export function EditionInitiatives({ edition }: { edition: IbsEdition }) {
 							key={i}
 							className="grid grid-cols-1 gap-6 rounded-2xl border border-white/10 bg-white/[0.04] p-7 backdrop-blur-sm lg:grid-cols-12 lg:gap-10 lg:p-9"
 						>
-							<div className="lg:col-span-7">
+							<div className={init.highlight?.[locale]?.trim() ? "lg:col-span-7" : "lg:col-span-12"}>
 								<h3 className="font-display text-xl font-semibold leading-tight text-white sm:text-2xl">
 									{init.title[locale]}
 								</h3>
@@ -48,7 +48,7 @@ export function EditionInitiatives({ edition }: { edition: IbsEdition }) {
 									</div>
 								) : null}
 							</div>
-							{init.highlight ? (
+							{init.highlight?.[locale]?.trim() ? (
 								<div className="lg:col-span-5">
 									<div className="h-full rounded-xl border border-[var(--color-gold)]/30 bg-gradient-to-br from-[var(--color-gold)]/15 to-transparent p-6">
 										<div className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[var(--color-gold)]">

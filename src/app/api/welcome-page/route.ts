@@ -16,6 +16,10 @@ export async function PUT(request: Request) {
   const input = await request.json();
   // An editor loaded before the multi-file release would otherwise drop new files.
   if (input && typeof input === "object" && !Array.isArray(input) && !Object.hasOwn(input,"downloads")) return NextResponse.json({error:"Reload this page before saving / أعد تحميل الصفحة قبل الحفظ"}, {status:409, headers});
+  if (input && typeof input === "object" && !Array.isArray(input) && !Object.hasOwn(input,"venue")) {
+   const current = await getWelcomePage();
+   if (current.venue.mapUrl || current.venue.railMapUrl || current.venue.enabled) return NextResponse.json({error:"Reload before saving / أعد تحميل الصفحة قبل الحفظ"}, {status:409});
+  }
   config = parseWelcomePage(input);
  }
  catch (e) { return NextResponse.json({error:e instanceof Error ? e.message : "Invalid settings"}, {status:400, headers}); }

@@ -18,7 +18,7 @@ export function EditionThemes({ edition }: { edition: IbsEdition }) {
 					title={
 						locale === "ar"
 							? "محاور النقاش الرئيسية"
-							: "The conversations that defined the room."
+							: edition.status === "upcoming" ? "Key themes" : "The conversations that defined the room."
 					}
 				/>
 				<div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
