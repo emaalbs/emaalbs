@@ -45,6 +45,23 @@ export async function POST(request: Request) {
 			return NextResponse.json({ error: "R2 bucket unavailable" }, { status: 500 });
 		}
 
+		const pdfPrefix = request.headers.get("X-PDF-Prefix");
+		if (pdfPrefix !== null) {
+			if (!/^(?:welcome\/files\/[a-zA-Z0-9_-]{1,80}\/|magazines\/(?:(?:en|ar)\/)?)$/.test(pdfPrefix)) {
+				return NextResponse.json({ error: "Invalid PDF destination" }, { status: 400 });
+			}
+			const type = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+			const part = type === "multipart/form-data" ? (await request.formData()).get("file") : null;
+			const bytes = type === "application/pdf" ? await request.arrayBuffer()
+				: part instanceof Blob ? await part.arrayBuffer() : null;
+			if (!bytes || new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") {
+				return NextResponse.json({ error: "Invalid PDF / ملف PDF غير صالح" }, { status: 400 });
+			}
+			// Both transports use the same immutable URL if a response is lost.
+			const key = pdfPrefix + await sha256Hex(bytes) + ".pdf";
+			return NextResponse.json(await uploadToR2(bucket, key, bytes, "application/pdf"));
+		}
+
 		const formData = await request.formData();
 		const file = formData.get("file") as File | null;
 		const prefix = (formData.get("prefix") as string) || "";

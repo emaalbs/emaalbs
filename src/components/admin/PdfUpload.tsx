@@ -14,6 +14,42 @@ interface Props {
 	onUploadingChange?: (busy: boolean) => void;
 }
 
+async function sendPdf(bytes: ArrayBuffer, prefix: string, onRetry: () => void): Promise<string> {
+	for (let attempt = 0; attempt < 2; attempt++) {
+		const headers = new Headers({ "X-PDF-Prefix": prefix });
+		let body: BodyInit = bytes;
+		if (attempt === 0) {
+			headers.set("Content-Type", "application/pdf");
+		} else {
+			onRetry();
+			await new Promise(resolve => setTimeout(resolve, 900));
+			const form = new FormData();
+			form.append("file", new Blob([bytes], { type: "application/pdf" }), "document.pdf");
+			form.append("prefix", prefix);
+			body = form;
+		}
+
+		let response: Response;
+		let result: unknown;
+		try {
+			response = await fetch("/api/media/upload", {
+				method: "POST", headers, body, signal: AbortSignal.timeout(120000),
+			});
+			result = await response.json().catch(() => null);
+		} catch {
+			if (attempt === 0) continue;
+			throw new Error("Upload interrupted. Check your connection and retry. / انقطع الرفع. تحقق من الاتصال وأعد المحاولة.");
+		}
+		if (response.ok && result && typeof result === "object" && "url" in result && typeof result.url === "string" && result.url.startsWith("/api/media/" + prefix)) return result.url;
+		if (response.status === 401) throw new Error("Sign in again. / انتهت الجلسة، سجّل الدخول مجددًا.");
+		if (response.status === 403) throw new Error("Upload blocked. / رُفض الرفع. تحقق من صلاحيات حسابك.");
+		if (response.status === 413) throw new Error("PDF too large. / حجم الملف كبير. اضغط الملف ثم أعد المحاولة.");
+		if (attempt === 0 && (response.ok || response.status === 408 || response.status >= 500)) continue;
+		throw new Error("PDF upload failed / تعذر رفع الملف (HTTP " + response.status + ")");
+	}
+	throw new Error("PDF upload failed / تعذر رفع الملف");
+}
+
 export function PdfUpload({
 	value,
 	onChange,
@@ -25,6 +61,7 @@ export function PdfUpload({
 	onUploadingChange,
 }: Props) {
 	const [uploading, setUploading] = useState(false);
+	const [retrying, setRetrying] = useState(false);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const labelId = useId();
 	const [uploadError, setUploadError] = useState("");
@@ -43,21 +80,15 @@ export function PdfUpload({
 		setUploadError("");
 		if (!/\.pdf$/i.test(file.name) || (file.type && file.type !== "application/pdf")) { setUploadError("Please choose a PDF file."); return; }
 		setUploading(true);
+		setRetrying(false);
 		onUploadingChange?.(true);
 		try {
-			if (!(await file.slice(0, 5).text()).startsWith("%PDF-")) throw new Error("This file is not a valid PDF.");
-			const formData = new FormData();
-			formData.append("file", file, file.name);
-			formData.append("prefix", prefix);
-			const res = await fetch("/api/media/upload", {
-				method: "POST",
-				body: formData,
+			// Snapshot the selected file so a retry never reopens a changed disk file.
+			const bytes = await file.arrayBuffer().catch(() => {
+				throw new Error("Reselect the PDF from your device. / تعذرت قراءة الملف. اختره مجددًا من جهازك.");
 			});
-			const data = (await res.json()) as { key: string; url: string } | { error: string };
-			if (!res.ok || !("url" in data)) throw new Error("error" in data ? data.error : "PDF upload failed. Please try again.");
-			if ("url" in data) {
-				onChange(data.url);
-			}
+			if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") throw new Error("Invalid PDF / ملف PDF غير صالح");
+			onChange(await sendPdf(bytes, prefix, () => setRetrying(true)));
 		} catch (e) {
 			setUploadError(e instanceof Error ? e.message : "PDF upload failed. Please try again.");
 		} finally {
@@ -113,7 +144,7 @@ export function PdfUpload({
 					}`}
 				>
 					{uploading ? (
-						<span className="text-sm">Uploading...</span>
+						<span className="text-sm">{retrying ? "Retrying… / جارٍ إعادة المحاولة" : "Uploading… / جارٍ الرفع"}</span>
 					) : (
 						<>
 							<FileText className="h-6 w-6" />
@@ -136,7 +167,7 @@ export function PdfUpload({
 				}}
 				className="hidden"
 			/>
-			{uploading && value && <p role="status" className="mt-2 text-sm text-gray-600">Uploading replacement…</p>}
+			{uploading && value && <p role="status" className="mt-2 text-sm text-gray-600">{retrying ? "Retrying… / جارٍ إعادة المحاولة" : "Uploading replacement… / جارٍ رفع البديل"}</p>}
 			{uploadError && <p role="alert" className="mt-2 text-sm text-red-600">{uploadError}</p>}
 		</div>
 	);
