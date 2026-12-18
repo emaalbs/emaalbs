@@ -29,6 +29,9 @@
 .facts svg{width:19px;height:19px;margin-top:3px}
 .facts small,.file small{display:block;color:var(--muted);font-weight:450;font-size:14px;text-align:start;margin-top:3px}
 .page[dir=rtl] .facts small{text-align:right}
+.enquiry{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;margin-top:10px;color:var(--muted);font-size:14px;line-height:1.65}
+.page .enquiry a{gap:5px;color:white;text-decoration:underline;text-underline-offset:4px}
+.page[dir=rtl] .enquiry svg{transform:scaleX(-1)}
 .actions{flex-wrap:wrap;gap:12px}
 .actions a{padding:14px 20px;border:1px solid var(--line);font-size:14px;border-radius:12px;min-height:52px;justify-content:center}
 .actions .cta{background:var(--gold);border-color:var(--gold);color:var(--ink)}

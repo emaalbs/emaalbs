@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, CalendarDays, Clock3, Download, Footprints, Globe2, MapPin, Maximize2, Navigation, TrainFront, Bus, X, FileText, Plus } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, ArrowUpRight, CalendarDays, Clock3, Download, Footprints, Globe2, MapPin, Maximize2, Navigation, TrainFront, Bus, X, FileText, Plus, Ticket } from "lucide-react";
 import { Logo } from "@/components/site/Logo";
 import { welcomeUrl, type WelcomePageSettings } from "@/data/welcome-page";
+import type { BookingAvailability } from "@/lib/booking-config";
 import css from "./VenueLanding.module.css";
 
 type Props = {settings:WelcomePageSettings; locale:"en"|"ar"; onEnter:()=>void; preview:boolean};
@@ -18,6 +19,42 @@ export function VenueLanding({settings:s, locale, onEnter, preview}:Props) {
  const note=(rail?v.railNote:v.mapNote)[locale];
  const [guide,...files]=s.downloads.filter(f=>f.visible && welcomeUrl(f.url,locale));
  const contact=welcomeUrl(s.registrationUrl,locale), more=welcomeUrl(s.detailsUrl,locale);
+ // Keep this shortcut tied to the Davos campaign and its actual checkout availability.
+ const davosPath = "/" + locale + "/ibs/ibs-davos-2027";
+ const isDavos = more === davosPath;
+ const [canBook, setCanBook] = useState(false);
+ useEffect(() => {
+  if (!isDavos) return;
+  const controller = new AbortController();
+  let pending = false;
+  async function refresh() {
+   if (document.hidden || pending) return;
+   pending = true;
+   try {
+    const res = await fetch("/api/ibs/editions/ibs-davos-2027/booking/availability", {
+     cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)])
+    });
+    if (!res.ok && res.status !== 404) throw new Error("availability");
+    const data: BookingAvailability | null = res.ok ? await res.json() : null;
+    if (!controller.signal.aborted) setCanBook(!!data?.enabled && data.tiers.some(t => t.remaining === null || t.remaining > 0));
+   } catch {
+    // Leave enquiries available on first load. Recheck a transient failure on the next refresh.
+   } finally {
+    pending = false;
+   }
+  }
+  void refresh();
+  const timer = window.setInterval(refresh, 60000);
+  window.addEventListener("pageshow", refresh);
+  document.addEventListener("visibilitychange", refresh);
+  return () => {
+   window.clearInterval(timer);
+   controller.abort();
+   window.removeEventListener("pageshow", refresh);
+   document.removeEventListener("visibilitychange", refresh);
+  };
+ }, [isDavos]);
+ const direct = isDavos && canBook;
  const routes=[
   {title:ar?"سيرًا إلى القاعة":"Walking to the venue",text:v.walk[locale],icon:Footprints},
   {title:ar?"بالقطار إلى دافوس":"By train to Davos",text:v.rail[locale],icon:TrainFront},
@@ -43,10 +80,13 @@ export function VenueLanding({settings:s, locale, onEnter, preview}:Props) {
       <div><MapPin/><div>{s.locationLine[locale]}<small dir="auto">{v.address[locale]}</small></div></div>
      </div>
      <div className={css.actions}>
-      {contact&&<a className={css.cta} href={contact}>{s.registrationLabel[locale]}<ArrowUpRight size={19}/></a>}
+      {direct ? <a className={css.cta} data-davos-checkout href={davosPath + "/book"}><Ticket size={19}/>{ar?"احجز مقعدك":"Book your seat"}</a> : contact&&<a className={css.cta} href={contact}>{s.registrationLabel[locale]}<ArrowUpRight size={19}/></a>}
       {guide&&<a className={css.download} data-download-id={guide.id} data-agenda="1" href={welcomeUrl(guide.url,locale)} download target="_blank" rel="noopener noreferrer"><Download size={18}/>{guide.title[locale]}</a>}
      </div>
-     {v.attendance[locale]&&<p className={css.hint}>{v.attendance[locale]}</p>}
+     {direct ? <div className={css.enquiry}>
+      <span>{ar?"يتأكد الحجز بعد نجاح الدفع.":"Your booking is confirmed after payment."}</span>
+      {contact&&<a href={contact}>{s.registrationLabel[locale]}<ArrowUpRight size={15}/></a>}
+     </div> : v.attendance[locale]&&<p className={css.hint}>{v.attendance[locale]}</p>}
      {guide?.description[locale]&&<p className={css.hint}>{guide.description[locale]}</p>}
     </section>
     <section className={css.card} aria-label={mapLabel}>
