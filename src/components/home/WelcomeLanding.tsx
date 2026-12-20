@@ -1,5 +1,6 @@
 "use client";
 import { ArrowUpRight, ArrowRight, CalendarDays, Download, Globe2 } from "lucide-react";
+import { DavosGuides } from "./DavosGuides";
 import { Logo } from "@/components/site/Logo";
 import { welcomeUrl, type WelcomePageSettings } from "@/data/welcome-page";
 import { VenueLanding } from "./VenueLanding";
@@ -8,7 +9,7 @@ export function WelcomeLanding({settings:s, locale, onEnter, preview=false}: {se
  if (s.venue.enabled) return <VenueLanding settings={s} locale={locale} onEnter={onEnter} preview={preview}/>;
  const ar = locale === "ar", other = ar ? "en" : "ar";
  const registration = welcomeUrl(s.registrationUrl,locale), details = welcomeUrl(s.detailsUrl,locale);
- const downloads = s.downloads.filter(file=>file.visible && welcomeUrl(file.url,locale));
+ const downloads = s.downloads.filter(file=>file.visible && !file.inDavosGuide && welcomeUrl(file.url,locale));
  return <main className={styles.page} dir={ar?"rtl":"ltr"} data-welcome-page>
   <div className={styles.shell}>
    <header className={styles.header}>
@@ -27,6 +28,7 @@ export function WelcomeLanding({settings:s, locale, onEnter, preview=false}: {se
       </div>}
       {registration ? <a className={styles.register} href={registration} target="_blank" rel="noopener noreferrer">{s.registrationLabel[locale]}<ArrowUpRight size={20}/></a> : <div className={styles.pending}><button className={styles.register} disabled>{s.registrationLabel[locale]}<ArrowUpRight size={20}/></button><small>{ar?"سيُتاح رابط التسجيل قريبًا":"Registration link coming soon"}</small></div>}
      </div>
+     <DavosGuides downloads={s.downloads} locale={locale}/>
      <div className={styles.enterRow}><button className={styles.enter} onClick={onEnter} data-enter-site>{s.enterLabel[locale]}<ArrowRight size={20}/></button></div>
     </section>
     <aside className={styles.visual} aria-label={ar?"قمة الأعمال العراقية":"Iraq Business Summit"}>

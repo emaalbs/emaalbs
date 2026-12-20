@@ -70,6 +70,10 @@ for(const downloads of [null,{},[file3,file3],[{...file3,id:'../bad'}],[{...file
  assert.equal((await route.PUT(request({...many,downloads}))).status,400,'Invalid file list must be rejected');
  assert.deepEqual(await(await route.GET()).json(),many,'Rejected request cannot change existing files');
 }
+const guideItem={...file3,inDavosGuide:true};
+assert.equal((await route.PUT(request({...many,downloads:[file1,guideItem]}))).status,200);
+assert.deepEqual((await (await route.GET()).json()).downloads,[file1,guideItem]);
+assert.equal((await route.PUT(request({...many,downloads:[{...file3,inDavosGuide:'yes'}]}))).status,400);
 const hiddenDraft={id:'draft',visible:false,title:{en:'',ar:''},description:{en:'',ar:''},url:{en:'',ar:''}};
 assert.equal((await route.PUT(request({...many,downloads:[hiddenDraft]}))).status,200,'Incomplete hidden draft can be saved');
 assert.equal((await route.PUT(request({...many,downloads:[]}))).status,200);

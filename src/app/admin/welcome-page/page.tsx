@@ -58,7 +58,7 @@ export default function WelcomePageAdmin() {
    <label className="flex items-center justify-between gap-4 font-bold text-lg">Venue & access guide / دليل المكان والوصول
     <input type="checkbox" className="h-6 w-6 accent-[#006666]" checked={data.venue.enabled} onChange={e=>guide({enabled:e.target.checked})}/>
    </label>
-   <p className="text-sm leading-6 text-gray-600">This layout uses the venue map instead of the summit photo. The first visible PDF is the main download. Turn it off to restore the photo layout.<br/>يستبدل هذا العرض صورة القمة بالخريطة ويبرز أول ملف ظاهر للتحميل. أطفئ الخيار للعودة إلى عرض الصورة.</p>
+   <p className="text-sm leading-6 text-gray-600">This layout uses the venue map instead of the summit photo. The first visible PDF outside the Davos popup is the main download. Turn it off to restore the photo layout.<br/>يستبدل هذا العرض صورة القمة بالخريطة ويبرز أول ملف ظاهر خارج نافذة أدلة دافوس للتحميل. أطفئ الخيار للعودة إلى عرض الصورة.</p>
    {data.venue.enabled&&<>
     <div className="grid gap-5 md:grid-cols-2">{(["mapUrl","railMapUrl"] as const).map(key=><ImageUpload key={key} value={data.venue[key]} fit="contain" preset="ibs-hero" prefix="welcome/maps/" label={key==="mapUrl"?"Venue map / خريطة الموقع":"Rail map (optional) / شبكة القطارات (اختياري)"} recommendedSize={key==="mapUrl"?"1500 × 1518 px":"1500 × 857 px"} onChange={url=>guide({[key]:url})}/>)}</div>
     {venueFields.map(key=><BilingualField key={key} label={guideLabels[key]} multiline rows={key==="rail"?4:2} enValue={data.venue[key].en} arValue={data.venue[key].ar} onEnChange={v=>guideText(key,"en",v)} onArChange={v=>guideText(key,"ar",v)}/>)}
@@ -79,6 +79,10 @@ export default function WelcomePageAdmin() {
     <button type="button" data-remove-file className={`${control} text-red-700`} disabled={busy} onClick={()=>removeFile(file.id)}><Trash2 size={17}/>Delete / حذف</button>
    </div></div>
    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold"><input type="checkbox" data-file-visible checked={file.visible} disabled={busy} onChange={e=>updateFile(file.id,{visible:e.target.checked})} className="h-5 w-5 accent-[#006666]"/>{file.visible?"Visible on the welcome page / ظاهر في الصفحة الترحيبية":"Hidden from visitors / مخفي عن الزوار"}</label>
+   <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold text-[#006666]">
+    <input type="checkbox" data-file-guide checked={!!file.inDavosGuide} disabled={busy} onChange={e=>updateFile(file.id,{inDavosGuide:e.target.checked})} className="h-5 w-5 shrink-0 accent-[#006666]"/>
+    Show in the Prepare for Davos popup / عرض داخل نافذة «استعدّ لدافوس»
+   </label>
    <div data-file-title={index+1}><BilingualField label="File title shown to visitors / عنوان الملف الظاهر للزائر" required={file.visible} enValue={file.title.en} arValue={file.title.ar} onEnChange={v=>fileText(file.id,"title","en",v)} onArChange={v=>fileText(file.id,"title","ar",v)} placeholderEn="e.g. Download the summit agenda" placeholderAr="مثال: تحميل أجندة القمة"/></div>
    <div data-file-description><BilingualField label="Description below the title (optional) / وصف أسفل العنوان (اختياري)" multiline rows={2} enValue={file.description.en} arValue={file.description.ar} onEnChange={v=>fileText(file.id,"description","en",v)} onArChange={v=>fileText(file.id,"description","ar",v)}/></div>
    <p className="text-sm leading-6 text-gray-500">Upload one or both language versions. If only one is available, it is used for both languages.<br/>ارفع نسخة واحدة أو نسختين من الملف. إذا توفرت نسخة واحدة تُستخدم للغتين.</p>

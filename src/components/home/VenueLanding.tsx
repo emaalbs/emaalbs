@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, CalendarDays, Clock3, Download, Footprints, Globe2, MapPin, Maximize2, Navigation, TrainFront, Bus, X, FileText, Plus, Ticket } from "lucide-react";
+import { DavosGuides } from "./DavosGuides";
 import { Logo } from "@/components/site/Logo";
 import { welcomeUrl, type WelcomePageSettings } from "@/data/welcome-page";
 import type { BookingAvailability } from "@/lib/booking-config";
@@ -17,7 +18,7 @@ export function VenueLanding({settings:s, locale, onEnter, preview}:Props) {
  const venueLabel=ar?"خريطة الموقع":"Venue map", railLabel=ar?"مسارات القطارات":"Rail routes";
  const mapLabel=rail?railLabel:venueLabel;
  const note=(rail?v.railNote:v.mapNote)[locale];
- const [guide,...files]=s.downloads.filter(f=>f.visible && welcomeUrl(f.url,locale));
+ const [guide,...files]=s.downloads.filter(f=>f.visible && !f.inDavosGuide && welcomeUrl(f.url,locale));
  const contact=welcomeUrl(s.registrationUrl,locale), more=welcomeUrl(s.detailsUrl,locale);
  // Keep this shortcut tied to the Davos campaign and its actual checkout availability.
  const davosPath = "/" + locale + "/ibs/ibs-davos-2027";
@@ -88,6 +89,7 @@ export function VenueLanding({settings:s, locale, onEnter, preview}:Props) {
       {contact&&<a href={contact}>{s.registrationLabel[locale]}<ArrowUpRight size={15}/></a>}
      </div> : v.attendance[locale]&&<p className={css.hint}>{v.attendance[locale]}</p>}
      {guide?.description[locale]&&<p className={css.hint}>{guide.description[locale]}</p>}
+     <DavosGuides downloads={s.downloads} locale={locale}/>
     </section>
     <section className={css.card} aria-label={mapLabel}>
      <div className={css.tabs}>

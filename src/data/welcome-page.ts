@@ -1,5 +1,6 @@
 export type WelcomeText = { en: string; ar: string };
 export type WelcomeDownload = {
+ inDavosGuide?: boolean;
  id: string;
  visible: boolean;
  title: WelcomeText;
@@ -129,6 +130,8 @@ export function parseWelcomePage(value: unknown): WelcomePageSettings {
   ids.add(file.id);
   if (typeof file.visible !== "boolean") throw new Error("Invalid file visibility");
   const parsed = {id:file.id,visible:file.visible} as WelcomeDownload;
+  if (file.inDavosGuide !== undefined && typeof file.inDavosGuide !== "boolean") throw new Error("Invalid guide setting / تحقق من إعداد الدليل");
+  if (file.inDavosGuide) parsed.inDavosGuide = true;
   for (const key of ["title","description","url"] as const) {
    const pair = file[key] as Record<string,unknown> | undefined;
    if (!pair || typeof pair.en !== "string" || typeof pair.ar !== "string") throw new Error("Both languages are required for file " + (index+1));
